@@ -81,6 +81,14 @@ export function isNightHour(hour: number): boolean {
   return hour >= 19 || hour < 6;
 }
 
+export type DayPhase = "morning" | "afternoon" | "evening";
+
+/** Daytime sky by the clock; night is handled by isNightHour. */
+export function getDayPhase(hour: number): DayPhase {
+  if (hour < 12) return "morning";
+  return hour < 17 ? "afternoon" : "evening";
+}
+
 const newest = (values: string[]) => values.reduce((a, b) => (a > b ? a : b), "");
 
 /** The doll is wherever the most recent progress today happened; otherwise she follows the clock. */

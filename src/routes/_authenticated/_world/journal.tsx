@@ -2,9 +2,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
-import { CalendarDays, Pencil, PenLine, Search, Trash2, X } from "lucide-react";
+import { CalendarDays, FileDown, Pencil, PenLine, Search, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
+import { Dictate } from "@/components/extras/dictate";
 import { Choice, ConfirmDelete, Empty, Field, MoodPicker, moodColor, PageHeader, PhotoField, TINT, WorldError, WorldPending, WorldPhoto, type PhotoValue } from "@/components/shared/bits";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -36,6 +37,24 @@ export const Route = createFileRoute("/_authenticated/_world/journal")({
   errorComponent: WorldError,
   component: JournalPage,
 });
+
+const TEMPLATES = [
+  { name: "Daily reflection", tag: "daily", prompt: "What happened today? What felt good?" },
+  { name: "Gratitude and highlights", tag: "gratitude", prompt: "What are you grateful for today?" },
+  { name: "Learning reflection", tag: "learning", prompt: "What did you learn? What is still unclear?" },
+  { name: "Weekly reflection", tag: "weekly", prompt: "What went well this week?" },
+  { name: "Monthly growth story", tag: "monthly", prompt: "How did you grow this month?" },
+  { name: "Special memory", tag: "memory", prompt: "What do you never want to forget?" },
+];
+
+/** Prints one scrapbook page; the browser's print window can save it as a PDF. */
+function printPage(element: HTMLElement | null) {
+  if (!element) return;
+  element.setAttribute("data-print", "");
+  document.body.classList.add("printing-one");
+  window.addEventListener("afterprint", () => { element.removeAttribute("data-print"); document.body.classList.remove("printing-one"); }, { once: true });
+  window.print();
+}
 
 function JournalPage() {
   const { data: entries } = useSuspenseQuery(journalQueryOptions());
@@ -92,7 +111,7 @@ function JournalPage() {
                     <span className={cn("washi", TINT[moodColor(entry.mood)])} aria-hidden="true" />
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0"><h2 className="display-title text-2xl break-words">{entry.title || format(date, "EEEE")}</h2><p className="mt-0.5 text-sm text-ink-soft">Feeling {moodLabel(entry.mood).toLowerCase()}</p></div>
-                      <div className="flex shrink-0"><Button variant="ghost" size="icon" aria-label={`Edit ${entry.title || format(date, "MMMM d")}`} onClick={() => setEditing(entry)}><Pencil /></Button><Button variant="ghost" size="icon" aria-label={`Delete ${entry.title || format(date, "MMMM d")}`} onClick={() => setDeleting(entry)}><Trash2 /></Button></div>
+                      <div className="flex shrink-0"><Button variant="ghost" size="icon" aria-label={`Save ${entry.title || format(date, "MMMM d")} as PDF`} onClick={(event) => printPage(event.currentTarget.closest("article"))}><FileDown /></Button><Button variant="ghost" size="icon" aria-label={`Edit ${entry.title || format(date, "MMMM d")}`} onClick={() => setEditing(entry)}><Pencil /></Button><Button variant="ghost" size="icon" aria-label={`Delete ${entry.title || format(date, "MMMM d")}`} onClick={() => setDeleting(entry)}><Trash2 /></Button></div>
                     </div>
                     {entry.photo_path && <WorldPhoto path={entry.photo_path} alt={`Photo from ${format(date, "MMMM d")}`} className="mt-4 aspect-video w-full rounded-sm border-8 border-paper shadow-md" />}
                     <p className="ruled mt-4 break-words whitespace-pre-wrap">{entry.content}</p>
@@ -120,6 +139,7 @@ function Editor({ entry, defaultDate, onDone }: { entry: JournalEntry | null; de
   const [mood, setMood] = useState(() => asMood(entry?.mood ?? "calm"));
   const [tags, setTags] = useState(entry?.tags.join(", ") ?? "");
   const [photo, setPhoto] = useState<PhotoValue>({ file: null, path: entry?.photo_path ?? null });
+  const [prompt, setPrompt] = useState("");
   const send = useServerFn(saveJournalEntry);
   const save = useAction(async ({ data }: { data: Omit<JournalInput, "photoPath"> }) => {
     const photoPath = photo.file ? await uploadWorldPhoto(photo.file) : photo.path;
@@ -136,11 +156,17 @@ function Editor({ entry, defaultDate, onDone }: { entry: JournalEntry | null; de
     <DialogContent className="max-h-[92dvh] max-w-2xl overflow-y-auto rounded-3xl">
       <DialogHeader className="text-left"><DialogTitle className="display-title text-3xl">{entry ? "Edit this page" : "Write a page"}</DialogTitle><DialogDescription>A sentence is plenty.</DialogDescription></DialogHeader>
       <form onSubmit={submit} className="space-y-5">
+        {!entry && (
+          <div role="group" aria-label="Start from a template" className="flex flex-wrap gap-2">
+            {TEMPLATES.map((template) => <Button key={template.name} type="button" size="sm" variant={prompt === template.prompt ? "secondary" : "outline"} aria-pressed={prompt === template.prompt} onClick={() => { setPrompt(template.prompt); setTitle(template.name); setTags(template.tag); }}>{template.name}</Button>)}
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-[1fr_11rem]">
           <Field label="Title (optional)">{(id) => <Input id={id} maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)} />}</Field>
           <Field label="Date">{(id) => <Input id={id} type="date" required max={today} value={date} onChange={(event) => setDate(event.target.value)} />}</Field>
         </div>
-        <Field label="Your page">{(id) => <Textarea id={id} required maxLength={10000} rows={7} className="ruled bg-card text-base" value={content} onChange={(event) => setContent(event.target.value)} />}</Field>
+        <Field label="Your page">{(id) => <Textarea id={id} required maxLength={10000} rows={7} spellCheck placeholder={prompt} className="ruled bg-card text-base" value={content} onChange={(event) => setContent(event.target.value)} />}</Field>
+        <Dictate onText={(text) => setContent((old) => `${old} ${text}`.trim().slice(0, 10000))} />
         <MoodPicker value={mood} onChange={setMood} />
         <Field label="Tags (optional)" hint="Separate with commas, up to eight.">{(id) => <Input id={id} value={tags} placeholder="reading, rain" onChange={(event) => setTags(event.target.value)} />}</Field>
         <PhotoField value={photo} onChange={setPhoto} />

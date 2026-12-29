@@ -4,6 +4,7 @@ import { addMonths, addWeeks, format } from "date-fns";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { z } from "zod";
+import { MonthPoster } from "@/components/extras/month-poster";
 import { DEEP, Empty, PageHeader, TINT, WorldError, WorldPending } from "@/components/shared/bits";
 import { Button } from "@/components/ui/button";
 import { useWorldMood } from "@/components/world/world-context";
@@ -50,7 +51,7 @@ function LookBack() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Look back" line="No scores and no comparing. Just the shape of your days." />
+      <PageHeader title="Look back" line="No scores and no comparing. Just the shape of your days."><Button variant="outline" onClick={() => window.print()}>Save as PDF</Button></PageHeader>
       <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
         <div role="group" aria-label="Length of time" className="inline-flex rounded-full bg-muted p-1">{(["week", "month"] as const).map((key) => <button key={key} type="button" aria-pressed={period === key} onClick={() => void navigate({ search: { period: key }, resetScroll: false })} className={cn("min-h-9 rounded-full px-5 text-sm font-medium capitalize focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden", period === key ? "bg-card shadow-sm" : "text-ink-soft")}>{key}</button>)}</div>
         <div className="flex items-center gap-1"><Button variant="ghost" size="icon" aria-label={`Previous ${period}`} onClick={() => move(1)}><ChevronLeft /></Button><p className="min-w-40 text-center font-medium" aria-live="polite">{period === "week" ? `${format(first, "MMM d")} to ${format(last, "MMM d, yyyy")}` : format(first, "MMMM yyyy")}</p><Button variant="ghost" size="icon" aria-label={`Next ${period}`} disabled={back === 0} onClick={() => move(-1)}><ChevronRight /></Button></div>
@@ -74,6 +75,8 @@ function LookBack() {
           </div>
         </div>
       )}
+
+      {period === "month" && !quiet && <MonthPoster key={format(first, "MMMM yyyy")} month={format(first, "MMMM yyyy")} totals={totals} />}
 
       <div className="mt-16 grid gap-10 border-t border-border pt-10 md:grid-cols-2">
         <section aria-labelledby="year"><h2 id="year" className="display-title text-2xl">Your whole journey</h2>

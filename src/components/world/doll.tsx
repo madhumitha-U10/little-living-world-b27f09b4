@@ -5,26 +5,28 @@ export function Doll({
   color,
   activity,
   celebrating = false,
+  walking = false,
   hairclip = false,
   satchel = false,
 }: {
   color: WorldColor;
   activity: Activity;
   celebrating?: boolean;
+  walking?: boolean;
   hairclip?: boolean;
   satchel?: boolean;
 }) {
   const dress = `var(--${color})`;
   const trim = `var(--${color}-deep)`;
-  const resting = activity === "resting" && !celebrating;
+  const resting = activity === "resting" && !celebrating && !walking;
   const looksDown = activity === "reading" && !celebrating;
   return (
     <g>
       <ellipse cx="0" cy="1" rx="25" ry="5" fill="var(--w-shadow)" />
       <g className={celebrating ? "character-celebrate" : "character-breathe"}>
         {/* legs */}
-        <path d="M-8 -20V-4M8 -20V-4" stroke="var(--w-skin)" strokeWidth="8" strokeLinecap="round" />
-        <path d="M-13 -1c0-6 10-6 10 0ZM3 -1c0-6 10-6 10 0Z" fill="var(--w-wood-dark)" />
+        <g className={walking ? "step" : undefined}><path d="M-8 -20V-4" stroke="var(--w-skin)" strokeWidth="8" strokeLinecap="round" /><path d="M-13 -1c0-6 10-6 10 0Z" fill="var(--w-wood-dark)" /></g>
+        <g className={walking ? "step step-other" : undefined}><path d="M8 -20V-4" stroke="var(--w-skin)" strokeWidth="8" strokeLinecap="round" /><path d="M3 -1c0-6 10-6 10 0Z" fill="var(--w-wood-dark)" /></g>
         {/* back hair */}
         <path d="M-34 -76c-4 26-2 38 6 42h56c8-4 10-16 6-42Z" fill="var(--w-hair-dark)" />
         {/* dress */}
@@ -76,19 +78,19 @@ export function Doll({
           <path d="M20 -101l2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.7 5.4-.7Z" fill="var(--w-gold)" stroke="var(--butter-deep)" strokeWidth="1" />
         )}
         {/* what she is holding */}
-        {!celebrating && activity === "reading" && (
+        {!celebrating && !walking && activity === "reading" && (
           <g>
             <path d="M0 -26C-6 -31 -15 -31 -20 -28V-14C-15 -17 -6 -17 0 -12C6 -17 15 -17 20 -14V-28C15 -31 6 -31 0 -26Z" fill="var(--lavender-deep)" />
             <path d="M0 -28C-6 -32 -14 -32 -18 -30V-18C-13 -20 -6 -19 0 -15C6 -19 13 -20 18 -18V-30C14 -32 6 -32 0 -28Z" fill="var(--paper)" />
           </g>
         )}
-        {!celebrating && activity === "cooking" && (
+        {!celebrating && !walking && activity === "cooking" && (
           <g>
             <path d="M-7 -33H7V-24Q7 -19 0 -19T-7 -24Z" fill="var(--sky)" stroke="var(--sky-deep)" strokeWidth="1.4" />
             <path className="steam" d="M-2 -37c-3-4 3-5 0-10M4 -37c-3-4 3-5 0-10" stroke="var(--paper)" strokeWidth="2" fill="none" strokeLinecap="round" />
           </g>
         )}
-        {!celebrating && activity === "gardening" && (
+        {!celebrating && !walking && activity === "gardening" && (
           <g>
             <path d="M23 -39h17v14H23Z M40 -29L54 -39" fill="var(--sky-deep)" stroke="var(--sky-deep)" strokeWidth="3" strokeLinejoin="round" />
             <g className="droplets" fill="var(--sky-deep)">
@@ -96,7 +98,7 @@ export function Doll({
             </g>
           </g>
         )}
-        {!celebrating && activity === "remembering" && (
+        {!celebrating && !walking && activity === "remembering" && (
           <g>
             <rect x="-11" y="-36" width="22" height="19" rx="2" fill="var(--paper)" stroke="var(--butter-deep)" strokeWidth="2" />
             <path d="M-8 -21l6-7 4 4 3-3 3 6Z" fill="var(--sage-deep)" />

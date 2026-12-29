@@ -12,7 +12,7 @@ import { getBestStreak, getCurrentRun } from "@/lib/growth";
 import { getRawJourneyDay, JOURNEY_DAYS } from "@/lib/journey";
 import { worldQueryOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { asRoom, buildWorldState, ROOM_INFO, type RoomKey } from "@/lib/world";
+import { asRoom, buildWorldState, getDayPhase, ROOM_INFO, type RoomKey } from "@/lib/world";
 
 export const Route = createFileRoute("/_authenticated/_world/home")({
   head: () => ({ meta: [{ title: "Your world | Project 365" }, { name: "description", content: "Your living dollhouse, today's intention and a gentle next step." }] }),
@@ -76,7 +76,7 @@ function HomePage() {
           </div>
         </div>
         <div className="overflow-hidden rounded-[1.75rem] border border-border shadow-lift max-sm:-mx-2">
-          <Dollhouse world={state} night={night} stacked={stacked} celebrating={celebrating} onOpenRoom={(next) => void navigate({ search: { room: next }, resetScroll: false })} />
+          <Dollhouse world={state} night={night} {...(light === "auto" ? { phase: getDayPhase(now.getHours()) } : {})} stacked={stacked} celebrating={celebrating} onOpenRoom={(next) => void navigate({ search: { room: next }, resetScroll: false })} />
         </div>
       </section>
 

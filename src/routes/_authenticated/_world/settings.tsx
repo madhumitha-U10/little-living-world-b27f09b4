@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { Keepsakes } from "@/components/extras/keepsakes";
 import { ColorPicker, Field, PageHeader, WorldError, WorldPending } from "@/components/shared/bits";
 import { useSignOut } from "@/components/shell";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ function SettingsPage() {
       <form className="mt-6 rounded-3xl bg-card p-6 shadow-lift" onSubmit={(event) => { event.preventDefault(); saveStart.mutate({ startDate: start }); }}>
         <Field label="First day of your 365" hint="Reflections stay with their day number, so they move along with this date. Nothing is lost.">{(id) => <div className="flex gap-2"><Input id={id} type="date" required value={start} onChange={(event) => setStart(event.target.value)} /><Button type="submit" variant="secondary" disabled={saveStart.isPending || start === settings.journey_start_date}>Move</Button></div>}</Field>
       </form>
+      <Keepsakes />
     </div>
   );
 }

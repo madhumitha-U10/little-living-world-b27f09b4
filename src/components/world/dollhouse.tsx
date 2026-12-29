@@ -1,5 +1,5 @@
-import { useId, type KeyboardEvent, type ReactNode } from "react";
-import { ROOM_INFO, type Activity, type RoomKey, type WorldState } from "@/lib/world";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ROOM_INFO, type Activity, type DayPhase, type RoomKey, type WorldState } from "@/lib/world";
 import { cn } from "@/lib/utils";
 import { Doll } from "./doll";
 
@@ -59,9 +59,11 @@ interface DollhouseProps {
   celebrating?: boolean;
   onOpenRoom?: (room: RoomKey) => void;
   className?: string;
+  /** Colours the daytime sky. */
+  phase?: DayPhase;
 }
 
-export function Dollhouse({ world, night, view, stacked = false, focus, celebrating = false, onOpenRoom, className }: DollhouseProps) {
+export function Dollhouse({ world, night, view, stacked = false, focus, celebrating = false, onOpenRoom, className, phase }: DollhouseProps) {
   const id = useId();
   const tall = stacked && !focus;
   const viewBox = view ?? (focus ? CROPS[focus] : tall ? "176 -14 648 1110" : "0 -14 1200 814");
@@ -69,20 +71,33 @@ export function Dollhouse({ world, night, view, stacked = false, focus, celebrat
   const has = (key: string) => world.decor.has(key);
   const showCharacterIn = focus ?? world.characterRoom;
 
-  const doll = (room: RoomKey, x: number, y: number, scale = 1) =>
-    showCharacterIn === room && (
-      <g key={room} transform={`translate(${x} ${y}) scale(${scale})`} data-testid={`doll-${room}`}>
-        <g className="appear">
-          <Doll color={world.color} activity={ACTIVITY[room]} celebrating={celebrating} hairclip={has("star-hairclip")} satchel={has("sage-satchel")} />
-        </g>
-      </g>
-    );
+  /* One doll for the whole drawing, so she can walk from room to room. */
+  const [walkTo, setWalkTo] = useState<RoomKey | null>(null);
+  const [walking, setWalking] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => setWalkTo(null), [world.characterRoom]);
+  const dollRoom = walkTo ?? showCharacterIn;
+  const gardenAt = tall ? { x: 202, y: 652, k: 1.58 } : { x: 808, y: 484, k: 1 };
+  const spots: Record<RoomKey, [number, number, number]> = {
+    memory: [604, 251, 0.98], bedroom: [316, 463, 1], study: [640, 464, 1], kitchen: [634, 696, 1.05],
+    garden: [gardenAt.x + 74 * gardenAt.k, gardenAt.y + 284 * gardenAt.k, 1.02 * gardenAt.k],
+  };
+
+  function visit(next: RoomKey) {
+    window.clearTimeout(timer.current);
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (still || dollRoom === null || dollRoom === next) { setWalkTo(next); onOpenRoom?.(next); return; }
+    setWalkTo(next);
+    setWalking(true);
+    timer.current = window.setTimeout(() => { setWalking(false); onOpenRoom?.(next); }, 950);
+  }
 
   const room = (key: RoomKey, shape: ReactNode, tag: { x: number; y: number; size?: number }) => {
     if (!onOpenRoom || focus) return null;
     const size = tag.size ?? (tall ? 23 : 15);
     const width = ROOM_INFO[key].name.length * size * 0.56 + size * 1.7;
-    const open = () => onOpenRoom(key);
+    const open = () => visit(key);
     return (
       <g
         className="room-hotspot"
@@ -113,7 +128,7 @@ export function Dollhouse({ world, night, view, stacked = false, focus, celebrat
       viewBox={viewBox}
       preserveAspectRatio={view ? "xMidYMid slice" : "xMidYMid meet"}
       {...(view ? { "aria-hidden": true } : {})}
-      className={cn("world-scene block w-full", night && "world-night", className)}
+      className={cn("world-scene block w-full", night && "world-night", !night && phase && `world-${phase}`, className)}
       role={onOpenRoom ? "group" : "img"}
       aria-label={focus ? `Inside the ${ROOM_INFO[focus].name}` : "Your little dollhouse and garden"}
     >
@@ -231,7 +246,6 @@ export function Dollhouse({ world, night, view, stacked = false, focus, celebrat
         {has("velvet-pouf") && (
           <g><ellipse cx="700" cy="250" rx="30" ry="4" fill="var(--w-shadow)" /><path d="M674 226q26-9 52 0q8 12 0 22q-26 6-52 0q-8-10 0-22Z" fill="var(--rose)" /><path d="M700 224q-15 11-13 25M700 224q15 11 13 25M700 224v26" stroke="var(--blush-deep)" strokeWidth="1.500" fill="none" opacity=".6" /><circle cx="700" cy="224" r="3" fill="var(--blush-deep)" /></g>
         )}
-        {doll("memory", 604, 251, 0.98)}
         <path className="night-veil" d="M214 256L276 112H724L786 256Z" fill="var(--w-night)" />
         <ellipse className="window-light" cx="494" cy="180" rx="225" ry="88" fill={`url(#${id}glow)`} />
       </g>
@@ -279,7 +293,6 @@ export function Dollhouse({ world, night, view, stacked = false, focus, celebrat
           <g><path d="M234 285Q274 308 314 287T394 287T472 285" stroke="var(--w-leaf-dark)" strokeWidth="1.8" fill="none" />
             {[[246, 291], [262, 296], [280, 297], [298, 293], [330, 283], [350, 281], [371, 282], [410, 291], [430, 293], [452, 290]].map(([x, y], i) => <circle key={x} className="twinkle" cx={x} cy={y} r="4" fill={fill(["w-gold", "rose", "butter"][i % 3])} stroke="var(--paper)" strokeWidth="1" />)}</g>
         )}
-        {doll("bedroom", 316, 463)}
         <rect className="night-veil" x="212" y="268" width="282" height="208" fill="var(--w-night)" />
         <ellipse className="window-light" cx="390" cy="386" rx="118" ry="96" fill={`url(#${id}glow)`} />
       </g>
@@ -329,7 +342,6 @@ export function Dollhouse({ world, night, view, stacked = false, focus, celebrat
         {has("floor-cushion") && (
           <g><ellipse cx="562" cy="466" rx="34" ry="5" fill="var(--w-shadow)" /><path d="M530 454q-1-14 14-14h36q15 0 14 14q0 12-14 12h-36q-14 0-14-12Z" fill="var(--w-gold)" /><path d="M531 453q31 8 62 0" stroke="var(--butter-deep)" strokeWidth="2" fill="none" /><path d="M548 445l5 3M576 445l-5 3M562 443v4" stroke="var(--butter-deep)" strokeWidth="1.8" strokeLinecap="round" /><circle cx="562" cy="449" r="2.600" fill="var(--blush-deep)" /></g>
         )}
-        {doll("study", 640, 464)}
         <rect className="night-veil" x="506" y="268" width="282" height="208" fill="var(--w-night)" />
         <ellipse className="window-light" cx="712" cy="392" rx="112" ry="92" fill={`url(#${id}glow)`} />
       </g>
@@ -380,7 +392,6 @@ export function Dollhouse({ world, night, view, stacked = false, focus, celebrat
             })}
           </g>
         )}
-        {doll("kitchen", 634, 696, 1.05)}
         <rect className="night-veil" x="212" y="486" width="576" height="218" fill="var(--w-night)" />
         <ellipse className="window-light" cx="508" cy="596" rx="245" ry="112" fill={`url(#${id}glow)`} />
       </g>
@@ -430,7 +441,18 @@ export function Dollhouse({ world, night, view, stacked = false, focus, celebrat
         {has("picnic-blanket") && (
           <g><path d="M22 262h88l-10 30H6Z" fill="var(--paper)" /><path d="M42 262l-10 30M66 262l-6 30M90 262l-4 30M18 271h89M14 281h89" stroke="var(--rose)" strokeWidth="5" opacity=".75" /><path d="M8 264q0-9 9-9h20q9 0 9 9q0 9-9 9H17q-9 0-9-9Z" fill="var(--lavender-deep)" /><path d="M11 265q16 5 32 0" stroke="var(--lavender)" strokeWidth="1.8" fill="none" /></g>
         )}
-        {doll("garden", 74, 284, 1.02)}
+      </g>
+
+      {dollRoom && (
+        <g className="doll-walker" style={{ transform: `translate(${spots[dollRoom][0]}px, ${spots[dollRoom][1]}px) scale(${spots[dollRoom][2]})` }} data-testid={`doll-${dollRoom}`}>
+          <Doll color={world.color} activity={ACTIVITY[dollRoom]} celebrating={celebrating} walking={walking} hairclip={has("star-hairclip")} satchel={has("sage-satchel")} />
+        </g>
+      )}
+
+      {/* ---- morning visitors ---- */}
+      <g className="morning-only" aria-hidden="true">
+        <path className="drift" d="M300 60q9-10 18 0q9-10 18 0M360 92q7-8 14 0q7-8 14 0" stroke="var(--w-ink)" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <g transform="translate(860 560)"><g className="flutter"><path d="M0 0c-13-14-20 2-2 6c-16 4-6 16 3 4c7 12 18 2 4-4c18-6 8-20-5-6Z" fill="var(--rose)" /></g></g>
       </g>
 
       {/* ---- hotspots, last so they sit above the drawing ---- */}

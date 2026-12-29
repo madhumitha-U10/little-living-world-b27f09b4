@@ -154,6 +154,14 @@ function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void 
   );
 }
 
+const SKILL_IDEAS = {
+  "Cloud and DevOps": ["AWS", "Azure", "Google Cloud", "Linux", "Networking", "Docker", "Kubernetes", "Terraform", "CI/CD", "Git and GitHub", "Monitoring", "DevSecOps"],
+  Programming: ["Python", "Java", "JavaScript", "SQL", "Web development", "Backend development"],
+  "Artificial Intelligence": ["Generative AI", "AI agents", "Machine learning", "AI automation", "Prompt engineering", "Emerging technologies"],
+  Professional: ["Communication", "Technical writing", "Problem-solving", "Presentation", "Leadership", "Interview preparation"],
+  Creative: ["Design", "Digital art", "Content creation", "Photography", "Creative writing"],
+};
+
 function SkillForm({ skill, onDone }: { skill: Skill | null; onDone: () => void }) {
   const [name, setName] = useState(skill?.name ?? "");
   const [category, setCategory] = useState(() => asCategory(skill?.category ?? "learning"));
@@ -162,6 +170,15 @@ function SkillForm({ skill, onDone }: { skill: Skill | null; onDone: () => void 
   return (
     <FormFrame title={skill ? "Edit skill" : "A new skill"} line="Something you'd enjoy getting a little better at." busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ ...(skill ? { id: skill.id } : {}), name, category, weeklyGoalMinutes: Number(goal) })}>
       <Field label="Name">{(id) => <Input id={id} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
+      {!skill && (
+        <div className="space-y-1">
+          {Object.entries(SKILL_IDEAS).map(([group, ideas]) => (
+            <details key={group}><summary className="min-h-8 cursor-pointer text-sm text-ink-soft">{group}</summary>
+              <div className="flex flex-wrap gap-2 py-2">{ideas.map((idea) => <Button key={idea} type="button" size="sm" variant={name === idea ? "secondary" : "outline"} onClick={() => setName(idea)}>{idea}</Button>)}</div>
+            </details>
+          ))}
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Kind">{(id) => <Choice id={id} value={category} onChange={setCategory} options={CATEGORIES} />}</Field>
         <Field label="Minutes a week">{(id) => <Input id={id} type="number" inputMode="numeric" required min={15} max={10080} value={goal} onChange={(event) => setGoal(event.target.value)} />}</Field>

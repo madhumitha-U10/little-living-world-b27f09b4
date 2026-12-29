@@ -3,7 +3,8 @@ import { getBestStreak, getCurrentRun, getWeekCount } from "@/lib/growth";
 import { getPeriodDays, summarise } from "@/lib/insights";
 import { filterJournal } from "@/lib/journal";
 import { getDateForJourneyDay, getRawJourneyDay, parseLocalDate, toDateKey } from "@/lib/journey";
-import { buildWorldState, type WorldInput } from "@/lib/world";
+import { buildReminderCalendar } from "@/lib/reminders";
+import { buildWorldState, getDayPhase, type WorldInput } from "@/lib/world";
 
 const empty: WorldInput = {
   profile: { stars: 0, character_color: "sage" },
@@ -69,5 +70,16 @@ describe("journal search", () => {
     expect(filterJournal(pages, { q: "window RAIN" }).map((page) => page.title)).toEqual(["Rain"]);
     expect(filterJournal(pages, { q: "cold", mood: "calm" })).toEqual([]);
     expect(filterJournal(pages, { tag: "outside", date: "2026-12-29" })).toHaveLength(1);
+  });
+});
+
+describe("daytime sky and reminders", () => {
+  it("picks the phase from the clock", () => {
+    expect([6, 12, 17].map(getDayPhase)).toEqual(["morning", "afternoon", "evening"]);
+  });
+  it("starts the weekly reminder on the chosen day and the monthly one on the next 1st", () => {
+    const file = buildReminderCalendar(0, "18:00", new Date(2026, 11, 30, 10, 0));
+    expect(file).toContain("DTSTART:20270103T180000");
+    expect(file).toContain("DTSTART:20270101T180000");
   });
 });

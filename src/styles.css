@@ -225,6 +225,15 @@
     color: var(--color-sage-deep);
   }
   :where(.world-scene *) { transition: fill 900ms ease; }
+  .world-scene.world-afternoon { --w-sky-top: oklch(0.91 0.07 90); --w-sky-low: oklch(0.96 0.025 230); }
+  .world-scene.world-evening { --w-sky-top: oklch(0.8 0.1 40); --w-sky-low: oklch(0.88 0.07 350); }
+  .world-evening .window-light { opacity: 0.6; }
+  .morning-only { opacity: 0; pointer-events: none; }
+  .world-morning .morning-only { opacity: 1; }
+  .doll-walker { transition: transform 900ms ease-in-out; pointer-events: none; }
+  .world-night .doll-walker { filter: brightness(0.82); }
+  .step { animation: step 300ms ease-in-out infinite alternate; }
+  .step-other { animation-direction: alternate-reverse; }
   .room-hotspot { cursor: pointer; outline: none; }
   .room-hotspot .room-glow { transition: opacity 220ms ease, transform 220ms ease; transform-origin: center; }
   .room-hotspot:hover .room-glow, .room-hotspot:focus-visible .room-glow { opacity: 0.45; transform: scale(1.025); }
@@ -267,6 +276,14 @@
   .mobile-safe-bottom { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
 }
 
+@keyframes step { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+@media print {
+  header, nav, button, [data-sonner-toaster] { display: none !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.printing-one * { visibility: hidden; }
+  body.printing-one [data-print], body.printing-one [data-print] * { visibility: visible; }
+  body.printing-one [data-print] { position: absolute; inset: 0 0 auto 0; box-shadow: none; }
+}
 @keyframes character-breathe {
   0%, 100% { transform: translateY(0) rotate(-0.5deg); }
   50% { transform: translateY(-4px) rotate(0.5deg); }
