@@ -49,7 +49,7 @@ export function WorldMoodProvider({ children }: { children: ReactNode }) {
         .filter((reward) => progress.newlyUnlocked.includes(reward.key))
         .map((reward) => reward.name);
       if (names.length === 0) return;
-      toast(`New for your world: ${names.join(", ")}`, {
+      toast(`A gift for your world: ${names.join(", ")}`, {
         duration: 9000,
         action: { label: "Place it", onClick: () => void navigate({ to: "/rewards" }) },
       });

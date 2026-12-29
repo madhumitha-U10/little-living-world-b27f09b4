@@ -16,7 +16,7 @@ import { parseLocalDate } from "@/lib/journey";
 import { uploadWorldPhoto } from "@/lib/photos";
 import { memoriesQueryOptions, type Memory } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { deleteMemory, saveMemory, setMemoryPinned } from "@/lib/world.functions";
+import { deleteMemory, saveMemory, setMemoryPinned, type MemoryInput } from "@/lib/world.functions";
 
 export const Route = createFileRoute("/_authenticated/_world/memories")({
   head: () => ({ meta: [{ title: "Memories | Project 365" }, { name: "description", content: "A wall for the moments you want to keep." }] }),
@@ -91,7 +91,7 @@ function MemoryForm({ memory, onDone }: { memory: Memory | null; onDone: () => v
   const [date, setDate] = useState(memory?.memory_date ?? today);
   const [photo, setPhoto] = useState<PhotoValue>({ file: null, path: memory?.photo_path ?? null });
   const send = useServerFn(saveMemory);
-  const save = useAction(async ({ data }: { data: Omit<Parameters<typeof send>[0]["data"], "photoPath"> }) => {
+  const save = useAction(async ({ data }: { data: Omit<MemoryInput, "photoPath"> }) => {
     const photoPath = photo.file ? await uploadWorldPhoto(photo.file) : photo.path;
     return send({ data: { ...data, photoPath } });
   }, { success: memory ? "Memory updated" : "A new frame on the wall", onDone });

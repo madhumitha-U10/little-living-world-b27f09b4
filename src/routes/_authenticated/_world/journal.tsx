@@ -20,7 +20,7 @@ import { uploadWorldPhoto } from "@/lib/photos";
 import { journalQueryOptions, type JournalEntry } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { asMood, MOODS, moodLabel } from "@/lib/world";
-import { deleteJournalEntry, saveJournalEntry } from "@/lib/world.functions";
+import { deleteJournalEntry, saveJournalEntry, type JournalInput } from "@/lib/world.functions";
 
 export const Route = createFileRoute("/_authenticated/_world/journal")({
   head: () => ({ meta: [{ title: "Journal | Project 365" }, { name: "description", content: "Your scrapbook of daily pages, moods and photos." }] }),
@@ -81,14 +81,14 @@ function JournalPage() {
         : shown.length === 0 ? <Empty activity="remembering" title="No pages here" line="Nothing matches just now. Try a different word, mood or day." />
         : (
           <ol className="relative space-y-12 before:absolute before:inset-y-2 before:left-[3.4rem] before:hidden before:border-l-2 before:border-dashed before:border-border sm:before:block">
-            {shown.map((entry, index) => {
+            {shown.map((entry) => {
               const date = parseLocalDate(entry.entry_date);
               return (
                 <li key={entry.id} className="grid gap-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
                   <div className="flex items-baseline gap-2 sm:relative sm:block sm:bg-background sm:py-2 sm:text-center sm:self-start sm:justify-self-start sm:w-[6.8rem]">
                     <span className="display-title text-3xl sm:block">{format(date, "d")}</span><span className="text-sm text-ink-soft">{format(date, "MMM yyyy")}</span>
                   </div>
-                  <article className={cn("relative rounded-md bg-card p-5 pt-7 shadow-lift sm:p-8", index % 2 ? "sm:rotate-[0.4deg]" : "sm:-rotate-[0.4deg]")}>
+                  <article className="relative rounded-md bg-card p-5 pt-7 shadow-lift sm:p-8">
                     <span className={cn("washi", TINT[moodColor(entry.mood)])} aria-hidden="true" />
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0"><h2 className="display-title text-2xl break-words">{entry.title || format(date, "EEEE")}</h2><p className="mt-0.5 text-sm text-ink-soft">Feeling {moodLabel(entry.mood).toLowerCase()}</p></div>
@@ -121,7 +121,7 @@ function Editor({ entry, defaultDate, onDone }: { entry: JournalEntry | null; de
   const [tags, setTags] = useState(entry?.tags.join(", ") ?? "");
   const [photo, setPhoto] = useState<PhotoValue>({ file: null, path: entry?.photo_path ?? null });
   const send = useServerFn(saveJournalEntry);
-  const save = useAction(async ({ data }: { data: Omit<Parameters<typeof send>[0]["data"], "photoPath"> }) => {
+  const save = useAction(async ({ data }: { data: Omit<JournalInput, "photoPath"> }) => {
     const photoPath = photo.file ? await uploadWorldPhoto(photo.file) : photo.path;
     return send({ data: { ...data, photoPath } });
   }, { success: entry ? "Page updated" : "A new book for the study", onDone });

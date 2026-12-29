@@ -12,15 +12,45 @@ const ACTIVITY: Record<RoomKey, Activity> = {
 };
 
 const CROPS: Record<RoomKey, string> = {
-  bedroom: "204 262 292 216",
-  study: "504 262 292 216",
-  kitchen: "204 480 592 230",
+  bedroom: "213 269 280 206",
+  study: "507 269 280 206",
+  kitchen: "213 487 574 216",
   memory: "204 96 592 168",
   garden: "812 548 372 226",
 };
 
+/** Close-up of each reward where it stands, with anything it sits on. Garden items include the garden's offset. */
+const REWARD_VIEWS: Record<string, { box: string; with?: string }> = {
+  "little-bed": { box: "340 344 138 138" }, "little-desk": { box: "656 354 112 112" }, "little-table": { box: "432 572 152 152" },
+  "garden-patch": { box: "962 652 156 156" }, "memory-frame": { box: "448 138 90 90" },
+  "heart-cushion": { box: "424 376 52 52", with: "little-bed" }, "floor-cushion": { box: "520 402 84 84" },
+  "knitted-throw": { box: "400 398 68 68", with: "little-bed" }, "plush-bunny": { box: "350 346 68 68", with: "little-bed" },
+  "cushioned-stool": { box: "380 634 66 66" }, "honey-candle": { box: "234 554 50 50" }, "picnic-blanket": { box: "810 706 108 108" },
+  "velvet-pouf": { box: "666 194 68 68" }, "fairy-lights": { box: "234 268 84 84" },
+  bookshelf: { box: "530 306 148 148" }, "reading-lamp": { box: "702 350 64 64", with: "little-desk" }, "window-plant": { box: "646 306 80 80" },
+  "star-mobile": { box: "352 270 96 96" }, "lavender-pillow": { box: "394 362 74 74", with: "little-bed" },
+  "tea-shelf": { box: "396 502 108 108" }, "hanging-herbs": { box: "520 492 112 100" }, "rose-trellis": { box: "808 562 150 150" },
+  "butterfly-house": { box: "1086 552 120 120" }, "garden-lantern": { box: "876 632 114 114" }, "memory-garland": { box: "376 116 74 58" },
+  "golden-frame": { box: "446 134 94 94", with: "memory-frame" }, "artist-easel": { box: "706 368 98 98" }, "window-seat": { box: "234 346 108 108" },
+};
+
+export function RewardPicture({ rewardKey, className }: { rewardKey: string; className?: string }) {
+  const view = REWARD_VIEWS[rewardKey];
+  if (!view) {
+    return (
+      <svg viewBox="-42 -122 84 84" className={className} aria-hidden="true">
+        {rewardKey === "sage-satchel" ? <g transform="translate(-26 -50) scale(1.4)"><Doll color="blush" activity="cooking" satchel /></g> : <Doll color="blush" activity="remembering" hairclip={rewardKey === "star-hairclip"} />}
+      </svg>
+    );
+  }
+  const decor = new Set(view.with ? [rewardKey, view.with] : [rewardKey]);
+  return <Dollhouse night={false} view={view.box} world={{ decor, books: 14, blooms: 12, frames: 0, pinned: 0, patches: 12, cups: 2, stars: 0, color: "blush", characterRoom: null }} {...(className ? { className } : {})} />;
+}
+
 interface DollhouseProps {
-  world: WorldState;
+  world: Omit<WorldState, "characterRoom"> & { characterRoom: RoomKey | null };
+  /** An exact part of the drawing, used for reward pictures. */
+  view?: string;
   night: boolean;
   /** Taller drawing with the garden below the house, for narrow screens. */
   stacked?: boolean;
@@ -31,10 +61,10 @@ interface DollhouseProps {
   className?: string;
 }
 
-export function Dollhouse({ world, night, stacked = false, focus, celebrating = false, onOpenRoom, className }: DollhouseProps) {
+export function Dollhouse({ world, night, view, stacked = false, focus, celebrating = false, onOpenRoom, className }: DollhouseProps) {
   const id = useId();
   const tall = stacked && !focus;
-  const viewBox = focus ? CROPS[focus] : tall ? "176 6 648 1090" : "0 6 1200 794";
+  const viewBox = view ?? (focus ? CROPS[focus] : tall ? "176 -14 648 1110" : "0 -14 1200 814");
   const garden = tall ? "translate(202 652) scale(1.58)" : "translate(808 484)";
   const has = (key: string) => world.decor.has(key);
   const showCharacterIn = focus ?? world.characterRoom;
@@ -81,6 +111,8 @@ export function Dollhouse({ world, night, stacked = false, focus, celebrating = 
   return (
     <svg
       viewBox={viewBox}
+      preserveAspectRatio={view ? "xMidYMid slice" : "xMidYMid meet"}
+      {...(view ? { "aria-hidden": true } : {})}
       className={cn("world-scene block w-full", night && "world-night", className)}
       role={onOpenRoom ? "group" : "img"}
       aria-label={focus ? `Inside the ${ROOM_INFO[focus].name}` : "Your little dollhouse and garden"}
@@ -196,6 +228,9 @@ export function Dollhouse({ world, night, stacked = false, focus, celebrating = 
         )}
         {has("golden-frame") && <rect x="459" y="145" width="68" height="76" rx="7" fill="none" stroke="var(--w-gold)" strokeWidth="6" />}
         <path d="M282 220h54v28h-54Z" fill="var(--w-wood)" /><path d="M279 220a30 15 0 0 1 60 0Z" fill="var(--w-wood-light)" /><rect x="304" y="219" width="10" height="12" rx="2" fill="var(--w-gold)" />
+        {has("velvet-pouf") && (
+          <g><ellipse cx="700" cy="250" rx="30" ry="4" fill="var(--w-shadow)" /><path d="M674 226q26-9 52 0q8 12 0 22q-26 6-52 0q-8-10 0-22Z" fill="var(--rose)" /><path d="M700 224q-15 11-13 25M700 224q15 11 13 25M700 224v26" stroke="var(--blush-deep)" strokeWidth="1.500" fill="none" opacity=".6" /><circle cx="700" cy="224" r="3" fill="var(--blush-deep)" /></g>
+        )}
         {doll("memory", 604, 251, 0.98)}
         <path className="night-veil" d="M214 256L276 112H724L786 256Z" fill="var(--w-night)" />
         <ellipse className="window-light" cx="494" cy="180" rx="225" ry="88" fill={`url(#${id}glow)`} />
@@ -219,11 +254,18 @@ export function Dollhouse({ world, night, stacked = false, focus, celebrating = 
             <rect x="352" y="418" width="114" height="34" rx="6" fill="var(--w-wood)" />
             <rect x="352" y="398" width="112" height="30" rx="11" fill="var(--paper)" />
             <rect x="428" y="386" width="36" height="21" rx="9" fill="var(--paper)" stroke="var(--w-frame-edge)" />
+            {has("knitted-throw") && (
+              <g><path d="M424 414h22v36h-22Z" fill="var(--lavender-deep)" /><path d="M424 420h22M424 430h22M424 440h22" stroke="var(--butter)" strokeWidth="3.4" /><path d="M426 450v6M431 450v6M436 450v6M441 450v6M445 450v6" stroke="var(--lavender-deep)" strokeWidth="2" /></g>
+            )}
             {has("lavender-pillow") && <rect x="414" y="382" width="29" height="23" rx="9" fill="var(--lavender-deep)" transform="rotate(-14 428 394)" />}
             <path d="M350 412q0-14 14-14h58v42h-72Z" fill="var(--sky)" />
             {Array.from({ length: Math.min(12, world.patches) }, (_, i) => (
               <rect key={i} x={352 + (i % 6) * 11.6} y={i < 6 ? 401 : 419} width="10.6" height="16.5" rx="2" fill={fill(["rose", "butter", "sage", "lavender", "peach"][(i * 2 + Math.floor(i / 6)) % 5])} />
             ))}
+            {has("heart-cushion") && <g><path d="M450 415c-21-13-12-28 0-18c12-10 21 5 0 18Z" fill="var(--rose)" stroke="var(--blush-deep)" strokeWidth="1.6" strokeLinejoin="round" /><path d="M441 401q2-4 6-2" stroke="var(--paper)" strokeWidth="1.8" fill="none" strokeLinecap="round" /></g>}
+            {has("plush-bunny") && (
+              <g><path d="M377 377C367 358 373 350 379 354C383 358 383 368 382 376M387 377C389 356 397 350 400 356C402 363 394 372 391 379" fill="var(--paper)" stroke="var(--w-wood)" strokeWidth="1.5" /><ellipse cx="384" cy="398" rx="12" ry="10" fill="var(--paper)" stroke="var(--w-wood)" strokeWidth="1.5" /><circle cx="384" cy="383" r="10.500" fill="var(--paper)" stroke="var(--w-wood)" strokeWidth="1.5" /><circle cx="380" cy="382" r="1.500" fill="var(--w-ink)" /><circle cx="388" cy="382" r="1.500" fill="var(--w-ink)" /><path d="M382 386h4l-2 2Z" fill="var(--rose)" /><path d="M377 392l7 3 7-3v6l-7-3-7 3Z" fill="var(--sky-deep)" /></g>
+            )}
             <path d="M350 440h72" stroke="var(--paper)" strokeWidth="3" strokeDasharray="4 4" />
           </g>
         )}
@@ -232,6 +274,10 @@ export function Dollhouse({ world, night, stacked = false, focus, celebrating = 
             <path d="M400 282v20M366 304h68M368 304v20M390 304v32M412 304v16M432 304v28" stroke="var(--w-wood-dark)" strokeWidth="1.6" fill="none" />
             {[[368, 330], [390, 342], [412, 326], [432, 338]].map(([x, y]) => <path key={x} transform={`translate(${x} ${y})`} d="M0-9l2.6 5.6 6.2.7-4.6 4.2 1.3 6.1L0 3.6-5.5 6.6l1.3-6.1-4.6-4.2 6.2-.7Z" fill="var(--w-gold)" />)}
           </g>
+        )}
+        {has("fairy-lights") && (
+          <g><path d="M234 285Q274 308 314 287T394 287T472 285" stroke="var(--w-leaf-dark)" strokeWidth="1.8" fill="none" />
+            {[[246, 291], [262, 296], [280, 297], [298, 293], [330, 283], [350, 281], [371, 282], [410, 291], [430, 293], [452, 290]].map(([x, y], i) => <circle key={x} className="twinkle" cx={x} cy={y} r="4" fill={fill(["w-gold", "rose", "butter"][i % 3])} stroke="var(--paper)" strokeWidth="1" />)}</g>
         )}
         {doll("bedroom", 316, 463)}
         <rect className="night-veil" x="212" y="268" width="282" height="208" fill="var(--w-night)" />
@@ -280,6 +326,9 @@ export function Dollhouse({ world, night, stacked = false, focus, celebrating = 
         {has("artist-easel") && (
           <g><path d="M758 382l-13 80M768 382l13 80M763 380v70" stroke="var(--w-wood-dark)" strokeWidth="4" strokeLinecap="round" /><rect x="742" y="376" width="42" height="50" rx="2" fill="var(--paper)" stroke="var(--w-wood)" strokeWidth="2" /><circle cx="757" cy="392" r="7" fill="var(--w-gold)" /><path d="M745 422c8-20 20-12 24-20l12 20Z" fill="var(--rose)" /><path d="M745 423c14-10 24-6 36 0Z" fill="var(--sage-deep)" /></g>
         )}
+        {has("floor-cushion") && (
+          <g><ellipse cx="562" cy="466" rx="34" ry="5" fill="var(--w-shadow)" /><path d="M530 454q-1-14 14-14h36q15 0 14 14q0 12-14 12h-36q-14 0-14-12Z" fill="var(--w-gold)" /><path d="M531 453q31 8 62 0" stroke="var(--butter-deep)" strokeWidth="2" fill="none" /><path d="M548 445l5 3M576 445l-5 3M562 443v4" stroke="var(--butter-deep)" strokeWidth="1.8" strokeLinecap="round" /><circle cx="562" cy="449" r="2.600" fill="var(--blush-deep)" /></g>
+        )}
         {doll("study", 640, 464)}
         <rect className="night-veil" x="506" y="268" width="282" height="208" fill="var(--w-night)" />
         <ellipse className="window-light" cx="712" cy="392" rx="112" ry="92" fill={`url(#${id}glow)`} />
@@ -312,6 +361,12 @@ export function Dollhouse({ world, night, stacked = false, focus, celebrating = 
         <g>
           <path d="M684 674v-76a34 34 0 0 1 68 0v76Z" fill="var(--w-frame)" /><path d="M692 674v-74a26 26 0 0 1 52 0v74Z" fill="var(--sage-deep)" /><path d="M701 616v-14a17 17 0 0 1 34 0v14Z" fill="var(--w-glass)" /><circle cx="735" cy="640" r="3.4" fill="var(--w-gold)" /><rect x="680" y="673" width="76" height="9" rx="4" fill="var(--rose)" />
         </g>
+        {has("honey-candle") && (
+          <g><circle className="window-light" cx="258" cy="574" r="34" fill={`url(#${id}glow)`} /><rect x="250" y="582" width="16" height="16" rx="3" fill="var(--butter-deep)" /><rect x="252" y="586" width="12" height="7" rx="1" fill="var(--butter)" /><path className="sway-up" d="M258 566c6 7 5 14 0 14s-6-7 0-14Z" fill="var(--w-gold)" stroke="var(--rose)" strokeWidth="1.5" /></g>
+        )}
+        {has("cushioned-stool") && (
+          <g><path d="M401 658l-5 36M425 658l5 36M399 678h28" stroke="var(--w-wood-dark)" strokeWidth="5" strokeLinecap="round" /><rect x="392" y="642" width="42" height="17" rx="8" fill="var(--rose)" /><path d="M396 653q17 5 34 0" stroke="var(--blush-deep)" strokeWidth="1.700" fill="none" /><circle cx="413" cy="648" r="2.200" fill="var(--blush-deep)" /></g>
+        )}
         {has("little-table") && (
           <g>
             <ellipse cx="508" cy="692" rx="70" ry="7" fill="var(--w-shadow)" />
@@ -371,6 +426,9 @@ export function Dollhouse({ world, night, stacked = false, focus, celebrating = 
         )}
         {has("garden-lantern") && (
           <g><path d="M112 262v-92q0-14 13-14" stroke="var(--w-ink)" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M125 156v7M114 163h22l3 25h-28Z" fill="var(--w-gold)" stroke="var(--w-ink)" strokeWidth="3" strokeLinejoin="round" /><circle className="window-light" cx="125" cy="178" r="66" fill={`url(#${id}glow)`} /></g>
+        )}
+        {has("picnic-blanket") && (
+          <g><path d="M22 262h88l-10 30H6Z" fill="var(--paper)" /><path d="M42 262l-10 30M66 262l-6 30M90 262l-4 30M18 271h89M14 281h89" stroke="var(--rose)" strokeWidth="5" opacity=".75" /><path d="M8 264q0-9 9-9h20q9 0 9 9q0 9-9 9H17q-9 0-9-9Z" fill="var(--lavender-deep)" /><path d="M11 265q16 5 32 0" stroke="var(--lavender)" strokeWidth="1.8" fill="none" /></g>
         )}
         {doll("garden", 74, 284, 1.02)}
       </g>

@@ -59,6 +59,8 @@ const journalInput = z.object({
   photoPath: photoSchema,
 });
 
+export type JournalInput = z.input<typeof journalInput>;
+
 export const saveJournalEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => journalInput.parse(data))
@@ -126,6 +128,8 @@ const memoryInput = z.object({
   isPinned: z.boolean().optional(),
   photoPath: photoSchema,
 });
+
+export type MemoryInput = z.input<typeof memoryInput>;
 
 export const saveMemory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

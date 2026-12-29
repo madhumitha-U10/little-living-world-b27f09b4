@@ -106,7 +106,7 @@ function Reflect({ day, existing }: { day: number; existing: JourneyReflection |
   const save = useAction(useServerFn(saveReflection), { success: existing ? "Reflection updated" : "A new patch for the quilt" });
   return (
     <form className="mt-6 space-y-5" onSubmit={(event) => { event.preventDefault(); save.mutate({ dayIndex: day, prompt, reflection: text, mood, today }); }}>
-      <div className="space-y-2"><Label htmlFor="reflection" className="font-display text-xl leading-snug font-medium">{prompt}</Label><Textarea id="reflection" required maxLength={5000} rows={5} className="text-base" value={text} onChange={(event) => setText(event.target.value)} /></div>
+      <div className="space-y-4"><Label htmlFor="reflection" className="block font-display text-xl leading-snug font-medium">{prompt}</Label><Textarea id="reflection" required maxLength={5000} rows={5} className="text-base" value={text} onChange={(event) => setText(event.target.value)} /></div>
       <MoodPicker value={mood} onChange={setMood} />
       <Button type="submit" disabled={save.isPending || !text.trim()}>{save.isPending ? "Saving…" : existing ? "Update reflection" : "Save reflection"}</Button>
     </form>

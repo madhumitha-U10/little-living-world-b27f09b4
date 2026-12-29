@@ -131,6 +131,7 @@ export const SAMPLE_WORLD: WorldState = {
     "little-bed", "little-desk", "little-table", "garden-patch", "memory-frame", "bookshelf",
     "reading-lamp", "window-plant", "star-mobile", "tea-shelf", "hanging-herbs", "rose-trellis",
     "garden-lantern", "memory-garland",
+    "heart-cushion", "floor-cushion", "knitted-throw", "plush-bunny", "picnic-blanket", "velvet-pouf",
   ]),
   books: 19,
   blooms: 14,

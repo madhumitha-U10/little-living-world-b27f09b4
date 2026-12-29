@@ -50,7 +50,7 @@ export function WorldError({ error, reset }: ErrorComponentProps) {
   return (
     <div role="alert" className="mx-auto max-w-md py-20 text-center">
       <h1 className="display-title text-3xl">This room is a little stuck</h1>
-      <p className="mt-2 text-ink-soft">{error.message || "It could not be loaded."} Nothing you saved is lost.</p>
+      <p className="mt-2 text-ink-soft">{error instanceof Error && error.message ? error.message : "It could not be loaded."} Nothing you saved is lost.</p>
       <Button className="mt-6" onClick={() => { void router.invalidate(); reset(); }}>Try again</Button>
     </div>
   );

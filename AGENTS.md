@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project decisions
+
+- The dollhouse is one code-drawn SVG (`src/components/world/dollhouse.tsx`) and its look is derived only from `buildWorldState`, so rooms, close-ups and reward pictures never disagree.
+- A new reward needs a `reward_catalog` row, a drawing in the dollhouse and a `REWARD_VIEWS` close-up, because the Rewards page shows the item where it stands.
+- Stars and unlocks change only through the `award_progress` database function, so the browser can never set them.

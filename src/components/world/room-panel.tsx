@@ -147,7 +147,7 @@ function MemoryCorner({ world }: { world: World }) {
 function Decor({ room, world }: { room: RoomKey; world: World }) {
   const place = useAction(useServerFn(placeDecor));
   const unlocked = new Set(world.unlocks.map((unlock) => unlock.reward_key));
-  const items = world.rewards.filter((reward) => reward.room === room);
+  const items = world.rewards.filter((reward) => reward.room === room).sort((a, b) => a.required_stars - b.required_stars);
   const next = items.find((reward) => !unlocked.has(reward.key));
   return (
     <div className="border-t border-border pt-6 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
@@ -158,7 +158,7 @@ function Decor({ room, world }: { room: RoomKey; world: World }) {
           return <li key={reward.key} className="flex min-h-11 items-center justify-between gap-3 text-sm"><label htmlFor={`decor-${reward.key}`}>{reward.name}</label><Switch id={`decor-${reward.key}`} checked={active} disabled={place.isPending} onCheckedChange={(checked) => place.mutate({ rewardKey: reward.key, room, active: checked })} /></li>;
         })}
       </ul>
-      {next && <p className="mt-2 text-sm text-ink-soft">Next: {next.name}, at {next.required_stars} stars</p>}
+      {next && <p className="mt-2 text-sm text-ink-soft">Next gift: {next.name}, at {next.required_stars} stars</p>}
     </div>
   );
 }
