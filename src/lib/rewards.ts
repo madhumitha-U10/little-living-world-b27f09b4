@@ -5,7 +5,7 @@ export const STAR_VALUES = { journal: 5, skill: 4, reflection: 4, habit: 3, memo
 export type StarSource = keyof typeof STAR_VALUES;
 
 export const SOURCE_WORDS: Record<StarSource, { one: string; many: string; step: string; activity: Activity }> = {
-  journal: { one: "journal page", many: "journal pages", step: "Write a journal page", activity: "painting" },
+  journal: { one: "journal page", many: "journal pages", step: "Write a journal page", activity: "reading" },
   skill: { one: "practice session", many: "practice sessions", step: "Practise a skill for a little while", activity: "reading" },
   reflection: { one: "reflection", many: "reflections", step: "Reflect on today", activity: "resting" },
   habit: { one: "habit check-in", many: "habit check-ins", step: "Check in on a habit", activity: "gardening" },
