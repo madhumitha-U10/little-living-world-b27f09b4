@@ -107,10 +107,13 @@ export type Database = {
           content: string
           created_at: string
           entry_date: string
+          extra_photos: string[]
           id: string
           mood: string
           photo_path: string | null
+          sections: NonNullable<Json>
           tags: string[]
+          template: string
           title: string
           updated_at: string
           user_id: string
@@ -120,10 +123,13 @@ export type Database = {
           content: string
           created_at?: string
           entry_date?: string
+          extra_photos?: string[]
           id?: string
           mood?: string
           photo_path?: string | null
+          sections?: NonNullable<Json>
           tags?: string[]
+          template?: string
           title?: string
           updated_at?: string
           user_id?: string
@@ -132,10 +138,13 @@ export type Database = {
           content?: string
           created_at?: string
           entry_date?: string
+          extra_photos?: string[]
           id?: string
           mood?: string
           photo_path?: string | null
+          sections?: NonNullable<Json>
           tags?: string[]
+          template?: string
           title?: string
           updated_at?: string
           user_id?: string
@@ -303,11 +312,113 @@ export type Database = {
           },
         ]
       }
+      monthly_goals: {
+        Row: {
+          created_at: string
+          done_at: string | null
+          id: string
+          kind: string
+          month: string
+          note: string
+          progress: number
+          target: number
+          title: string
+          unit: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          kind: string
+          month: string
+          note?: string
+          progress?: number
+          target?: number
+          title: string
+          unit?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          kind?: string
+          month?: string
+          note?: string
+          progress?: number
+          target?: number
+          title?: string
+          unit?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monthly_goals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notices: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          period_key: string
+          pushed_at: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          kind: string
+          period_key: string
+          pushed_at?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          period_key?: string
+          pushed_at?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notices_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           character_color: string
           created_at: string
           display_name: string
+          doll_activity: string | null
+          doll_moved_at: string | null
+          doll_room: string | null
           id: string
           onboarding_complete: boolean
           stars: number
@@ -318,6 +429,9 @@ export type Database = {
           character_color?: string
           created_at?: string
           display_name?: string
+          doll_activity?: string | null
+          doll_moved_at?: string | null
+          doll_room?: string | null
           id: string
           onboarding_complete?: boolean
           stars?: number
@@ -327,6 +441,9 @@ export type Database = {
           character_color?: string
           created_at?: string
           display_name?: string
+          doll_activity?: string | null
+          doll_moved_at?: string | null
+          doll_room?: string | null
           id?: string
           onboarding_complete?: boolean
           stars?: number
@@ -365,6 +482,78 @@ export type Database = {
             foreignKeyName: "progress_events_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reminder_settings: {
+        Row: {
+          created_at: string
+          hour: number
+          monthly_enabled: boolean
+          timezone: string
+          updated_at: string
+          user_id: string
+          weekday: number
+          weekly_enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hour?: number
+          monthly_enabled?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+          weekday?: number
+          weekly_enabled?: boolean
+        }
+        Update: {
+          created_at?: string
+          hour?: number
+          monthly_enabled?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+          weekday?: number
+          weekly_enabled?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminder_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -450,6 +639,173 @@ export type Database = {
           },
         ]
       }
+      scrapbook_meanings: {
+        Row: {
+          created_at: string
+          meaning: string
+          month: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          meaning: string
+          month: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          meaning?: string
+          month?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scrapbook_meanings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scrapbooks: {
+        Row: {
+          created_at: string
+          include_photos: boolean
+          include_words: boolean
+          month: string
+          seed: number
+          symbol: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          include_photos?: boolean
+          include_words?: boolean
+          month: string
+          seed: number
+          symbol: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          include_photos?: boolean
+          include_words?: boolean
+          month?: string
+          seed?: number
+          symbol?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scrapbooks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      skill_evidence: {
+        Row: {
+          created_at: string
+          earned_on: string
+          file_path: string | null
+          id: string
+          kind: string
+          note: string
+          skill_id: string
+          title: string
+          url: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          earned_on: string
+          file_path?: string | null
+          id?: string
+          kind: string
+          note?: string
+          skill_id: string
+          title: string
+          url?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          earned_on?: string
+          file_path?: string | null
+          id?: string
+          kind?: string
+          note?: string
+          skill_id?: string
+          title?: string
+          url?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skill_evidence_skill_id_user_id_fkey"
+            columns: ["skill_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "skill_evidence_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      skill_milestones: {
+        Row: {
+          created_at: string
+          done_on: string | null
+          id: string
+          skill_id: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          done_on?: string | null
+          id?: string
+          skill_id: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          done_on?: string | null
+          id?: string
+          skill_id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skill_milestones_skill_id_user_id_fkey"
+            columns: ["skill_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "skill_milestones_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       skill_sessions: {
         Row: {
           created_at: string
@@ -503,6 +859,8 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          parent_id: string | null
+          track: string | null
           updated_at: string
           user_id: string
           weekly_goal_minutes: number
@@ -514,6 +872,8 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          parent_id?: string | null
+          track?: string | null
           updated_at?: string
           user_id?: string
           weekly_goal_minutes?: number
@@ -524,11 +884,20 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          parent_id?: string | null
+          track?: string | null
           updated_at?: string
           user_id?: string
           weekly_goal_minutes?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "skills_parent_fkey"
+            columns: ["parent_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "skills_user_id_fkey"
             columns: ["user_id"]
@@ -582,6 +951,22 @@ export type Database = {
         Returns: {
           newly_unlocked: string[]
           total_stars: number
+        }[]
+      }
+      check_my_notices: { Args: { p_timezone: string }; Returns: undefined }
+      create_due_notices: { Args: { p_user?: string }; Returns: number }
+      reward_story: {
+        Args: { p_key: string }
+        Returns: {
+          habit: number
+          happened_at: string
+          journal: number
+          label: string
+          memory: number
+          reflection: number
+          skill: number
+          source_type: string
+          stars_after: number
         }[]
       }
     }
